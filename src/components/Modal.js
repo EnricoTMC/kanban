@@ -1,46 +1,46 @@
 import { useEffect } from 'react';
-import { Button } from './Button';
 
-export function Modal({ isOpen, title, children, onClose, size = 'medium' }) {
+export function Modal({ aberto, titulo, children, onFechar }) {
   useEffect(() => {
-    function handleEscapeKey(event) {
-      if (event.key === 'Escape' && isOpen) {
-        onClose();
+    function aoPressionarEsc(evento) {
+      if (evento.key === 'Escape' && aberto) {
+        onFechar();
       }
     }
 
-    if (isOpen) {
-      document.addEventListener('keydown', handleEscapeKey);
+    if (aberto) {
+      document.addEventListener('keydown', aoPressionarEsc);
       document.body.style.overflow = 'hidden';
     }
 
     return () => {
-      document.removeEventListener('keydown', handleEscapeKey);
+      document.removeEventListener('keydown', aoPressionarEsc);
       document.body.style.overflow = 'auto';
     };
-  }, [isOpen, onClose]);
+  }, [aberto, onFechar]);
 
-  if (!isOpen) return null;
+  if (!aberto) return null;
 
   return (
-    <div className="overlay-modal" onClick={onClose} role="presentation">
+    <div className="overlay-modal" onClick={onFechar} role="presentation">
       <div
-        className={`modal-tarefa modal-${size}`}
-        onClick={(e) => e.stopPropagation()}
+        className="modal-tarefa"
+        onClick={(evento) => evento.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="modal-title"
+        aria-labelledby="modal-titulo"
       >
         <div className="cabecalho-modal">
-          <h3 id="modal-title">{title}</h3>
-          <Button
+          <h3 id="modal-titulo">{titulo}</h3>
+          <button
+            type="button"
             className="botao-fechar"
-            onClick={onClose}
+            onClick={onFechar}
             aria-label="Fechar modal"
             title="Fechar (ESC)"
           >
             ✕
-          </Button>
+          </button>
         </div>
 
         <div className="conteudo-modal">{children}</div>

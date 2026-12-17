@@ -1,58 +1,64 @@
-import { Button } from './Button';
-import { Input, Select } from './Input';
-
-export function TaskForm({ formData, onChange, onSubmit, submitLabel = 'Adicionar tarefa' }) {
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onSubmit(e);
-  };
-
+export function TaskForm({ formulario, onChange, onSubmit }) {
   return (
-    <form className="formulario-tarefa" onSubmit={handleSubmit}>
-      <h3>{submitLabel === 'Adicionar tarefa' ? 'Adicionar tarefa' : 'Editar tarefa'}</h3>
+    <form className="formulario-tarefa" onSubmit={onSubmit}>
+      <h3>Adicionar tarefa</h3>
 
-      <Input
-        label="Título da tarefa"
-        name="title"
-        value={formData.title}
-        onChange={onChange}
-        placeholder="Ex.: Revisão da API"
-        required
-      />
+      <label>
+        Título da tarefa
+        <input
+          type="text"
+          name="titulo"
+          value={formulario.titulo}
+          onChange={onChange}
+          placeholder="Ex.: Revisão da API"
+        />
+      </label>
 
-      <Input
-        label="Responsável"
-        name="assignee"
-        value={formData.assignee}
-        onChange={onChange}
-        placeholder="Ex.: Rafael"
-        required
-      />
+      <label>
+        Responsável
+        <input
+          type="text"
+          name="responsavel"
+          value={formulario.responsavel}
+          onChange={onChange}
+          placeholder="Ex.: Rafael"
+        />
+      </label>
 
-      <Input
-        label="Estimativa"
-        type="number"
-        name="estimate"
-        value={formData.estimate}
-        onChange={onChange}
-        min="1"
-        max="40"
-      />
+      <label>
+        Etiquetas (separadas por vírgula)
+        <input
+          type="text"
+          name="etiquetas"
+          value={formulario.etiquetas}
+          onChange={onChange}
+          placeholder="Ex.: Backend, Segurança"
+        />
+      </label>
 
-      <Select
-        label="Prioridade"
-        name="priority"
-        value={formData.priority}
-        onChange={onChange}
-        options={[
-          { value: 'Baixa', label: 'Baixa' },
-          { value: 'Média', label: 'Média' },
-          { value: 'Alta', label: 'Alta' },
-          { value: 'Crítica', label: 'Crítica' },
-        ]}
-      />
+      <label>
+        Estimativa
+        <input
+          type="number"
+          min="1"
+          max="40"
+          name="estimativa"
+          value={formulario.estimativa}
+          onChange={onChange}
+        />
+      </label>
 
-      <Button type="submit">{submitLabel}</Button>
+      <label>
+        Prioridade
+        <select name="prioridade" value={formulario.prioridade} onChange={onChange}>
+          <option value="Baixa">Baixa</option>
+          <option value="Média">Média</option>
+          <option value="Alta">Alta</option>
+          <option value="Crítica">Crítica</option>
+        </select>
+      </label>
+
+      <button type="submit">Adicionar tarefa</button>
     </form>
   );
 }

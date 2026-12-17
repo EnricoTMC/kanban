@@ -1,47 +1,57 @@
 import { Draggable } from '@hello-pangea/dnd';
 
-export function TaskCard({ task, index, onOpenDetails, onDelete }) {
-  const handleKeyDown = (event) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      onOpenDetails(task);
-    }
-  };
-
+export function TaskCard({ tarefa, indice, onAbrirDetalhes, onExcluir }) {
   return (
-    <Draggable draggableId={String(task.id)} index={index}>
+    <Draggable draggableId={String(tarefa.id)} index={indice}>
       {(dragProvided) => (
         <article
           className="cartao"
           ref={dragProvided.innerRef}
           {...dragProvided.draggableProps}
-          role="button"
-          tabIndex={0}
-          onKeyDown={handleKeyDown}
-          onClick={() => onOpenDetails(task)}
-          aria-label={`Tarefa: ${task.title}, responsável: ${task.assignee}`}
-          title="Clique para abrir detalhes ou pressione Enter"
         >
-          <div className="drag-handle" {...dragProvided.dragHandleProps} aria-label="Arraste para reordenar">
+          <div className="drag-handle" {...dragProvided.dragHandleProps}>
             <div className="linha-superior-cartao">
-              <span className={`prioridade ${task.priority.toLowerCase()}`}>{task.priority}</span>
-              <span className="pontos-historia">{task.estimate}</span>
+              <span className={`prioridade ${tarefa.prioridade.toLowerCase()}`}>
+                {tarefa.prioridade}
+              </span>
+              <span className="pontos-historia">{tarefa.estimativa} pts</span>
             </div>
           </div>
 
-          <h4>{task.title}</h4>
+          <h4>{tarefa.titulo}</h4>
 
           <div className="linha-detalhes">
-            <span>👤 {task.assignee}</span>
+            <span>Responsável: {tarefa.responsavel}</span>
           </div>
 
-          {task.labels && task.labels.length > 0 && (
-            <div className="etiquetas">
-              {task.labels.map((etiqueta) => (
-                <span key={`${task.id}-${etiqueta}`}>{etiqueta}</span>
-              ))}
-            </div>
-          )}
+          <div className="etiquetas">
+            {(tarefa.etiquetas || []).map((etiqueta) => (
+              <span key={`${tarefa.id}-${etiqueta}`}>{etiqueta}</span>
+            ))}
+          </div>
+
+          <div className="acoes-cartao">
+            <button
+              type="button"
+              onMouseDown={(evento) => evento.stopPropagation()}
+              onClick={(evento) => {
+                evento.stopPropagation();
+                onAbrirDetalhes(tarefa);
+              }}
+            >
+              Detalhes
+            </button>
+            <button
+              type="button"
+              onMouseDown={(evento) => evento.stopPropagation()}
+              onClick={(evento) => {
+                evento.stopPropagation();
+                onExcluir(tarefa.id);
+              }}
+            >
+              Excluir
+            </button>
+          </div>
         </article>
       )}
     </Draggable>

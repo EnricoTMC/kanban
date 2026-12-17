@@ -1,0 +1,30 @@
+name: CI - Testes e Build
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+
+jobs:
+  test-and-build:
+    name: Testes Unitários e Build React
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar dependências
+        run: npm install --legacy-peer-deps
+
+      - name: Executar testes
+        run: CI=true npm test -- --watchAll=false
+
+      - name: Gerar build de produção
+        run: CI=true npm run build

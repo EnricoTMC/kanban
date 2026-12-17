@@ -1,6 +1,7 @@
 import { configureStore, createSlice } from '@reduxjs/toolkit';
 
 const COLUNAS = ['backlog', 'aFazer', 'emAndamento', 'concluido'];
+export const STORAGE_KEY = 'agileops_kanban_state_v1';
 
 const construirSprintVazia = () => ({
   backlog: [],
@@ -9,7 +10,7 @@ const construirSprintVazia = () => ({
   concluido: [],
 });
 
-const sprintsIniciais = {
+export const sprintsIniciais = {
   'Sprint 12': {
     backlog: [
       {
@@ -58,12 +59,46 @@ const sprintsIniciais = {
   },
 };
 
+export const estadoInicialPadrao = {
+  sprintAtivaId: 'Sprint 12',
+  sprints: sprintsIniciais,
+};
+
+export const carregarEstadoPersistido = () => {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return undefined;
+    }
+    const salvo = window.localStorage.getItem(STORAGE_KEY);
+    if (!salvo) return undefined;
+
+    const parsed = JSON.parse(salvo);
+    if (!parsed || typeof parsed !== 'object' || !parsed.sprints || !parsed.sprintAtivaId) {
+      return undefined;
+    }
+    if (!parsed.sprints[parsed.sprintAtivaId]) {
+      return undefined;
+    }
+    return { board: parsed };
+  } catch {
+    return undefined;
+  }
+};
+
+export const salvarEstadoPersistido = (boardState) => {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return;
+    }
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(boardState));
+  } catch {
+    // Ignora falhas de quota/modo privado
+  }
+};
+
 const boardSlice = createSlice({
   name: 'board',
-  initialState: {
-    sprintAtivaId: 'Sprint 12',
-    sprints: sprintsIniciais,
-  },
+  initialState: estadoInicialPadrao,
   reducers: {
     adicionarSprint: (estado, acao) => {
       const nomeSprint = acao.payload.trim();
@@ -82,11 +117,16 @@ const boardSlice = createSlice({
       const sprint = estado.sprints[sprintId];
       if (!sprint) return;
 
+      const etiquetasLimpas =
+        Array.isArray(tarefa.etiquetas) && tarefa.etiquetas.length > 0
+          ? tarefa.etiquetas
+          : ['Geral'];
+
       sprint.backlog.push({
         ...tarefa,
         id: tarefa.id || `${sprintId}-${Date.now()}`,
         coluna: 'backlog',
-        etiquetas: tarefa.etiquetas || ['Nova'],
+        etiquetas: etiquetasLimpas,
       });
     },
     editarTarefa: (estado, acao) => {
@@ -115,13 +155,12 @@ const boardSlice = createSlice({
         sprintId,
         colunaOrigem,
         colunaDestino,
-        indiceOrigem,
         indiceDestino,
         tarefaId,
       } = acao.payload;
 
       const sprint = estado.sprints[sprintId];
-      if (!sprint) return;
+      if (!sprint || !sprint[colunaOrigem] || !sprint[colunaDestino]) return;
 
       const listaOrigem = [...sprint[colunaOrigem]];
       const indiceTarefa = listaOrigem.findIndex((item) => String(item.id) === String(tarefaId));
@@ -157,10 +196,21 @@ export const {
 
 export const boardReducer = boardSlice.reducer;
 
-export const store = configureStore({
-  reducer: {
-    board: boardReducer,
-  },
-});
+export const criarStore = (preloadedState) => {
+  const instancia = configureStore({
+    reducer: {
+      board: boardReducer,
+    },
+    preloadedState,
+  });
+
+  instancia.subscribe(() => {
+    salvarEstadoPersistido(instancia.getState().board);
+  });
+
+  return instancia;
+};
+
+export const store = criarStore(carregarEstadoPersistido());
 
 export { COLUNAS };

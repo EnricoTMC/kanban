@@ -1,18 +1,25 @@
 # Quadro Kanban Ágil (React + Redux Toolkit)
 
-Aplicação web de gerenciamento de tarefas no modelo **Kanban Ágil**, com suporte a **múltiplas sprints**, movimentação de cartões por **arrastar e soltar (drag-and-drop)** e gerenciamento centralizado de estado com **Redux Toolkit**.
+[![CI - Testes e Build](https://github.com/EnricoTMC/kanban/actions/workflows/ci.yml/badge.svg)](https://github.com/EnricoTMC/kanban/actions/workflows/ci.yml)
+
+Aplicação web de gerenciamento de projetos no modelo **Kanban Ágil**, com suporte a **múltiplas sprints**, movimentação de cartões por **arrastar e soltar (drag-and-drop)**, **filtros em tempo real**, **persistência automática em `localStorage`** e estado global gerenciado com **Redux Toolkit**.
+
+![Preview do Quadro Kanban Ágil](docs/preview-kanban.png)
 
 ---
 
 ## Funcionalidades
 
 - **Gestão de Sprints:** criação de novas sprints e alternância rápida entre sprints ativas.
-- **Fluxo em 4 Colunas:** `Backlog`, `A Fazer`, `Em Andamento` e `Concluído`, com contador dinâmico de tarefas em cada etapa.
-- **Drag and Drop:** movimentação fluida de cartões entre colunas usando `@hello-pangea/dnd`.
+- **Métricas Dinâmicas da Sprint:** cálculo automático de total de story points, tarefas concluídas, em andamento e urgentes (`Crítica`).
+- **Fluxo em 4 Colunas:** `Backlog`, `A fazer`, `Em andamento` e `Concluído`, com contadores por etapa.
+- **Drag and Drop:** movimentação e reordenação de cartões entre colunas usando `@hello-pangea/dnd`.
+- **Busca e Filtros:** filtragem instantânea por título, responsável ou etiqueta, além de filtro por prioridade.
 - **CRUD Completo de Tarefas:**
-  - Criação de tarefas com título, responsável, estimativa (story points), prioridade (`Baixa`, `Média`, `Alta`, `Crítica`) e etiquetas;
-  - Modal de detalhes com visualização completa, modo de edição, conclusão rápida e exclusão.
-- **Estado Global Previsível:** toda a lógica de sprints e cartões centralizada em slices do **Redux Toolkit**.
+  - Criação com título, responsável, etiquetas personalizadas (separadas por vírgula), estimativa e prioridade (`Baixa`, `Média`, `Alta`, `Crítica`);
+  - Modal acessível (`ESC` para fechar, `aria-modal`) com visualização de detalhes, edição completa, conclusão rápida e exclusão.
+- **Persistência Automática:** estado salvo automaticamente no `localStorage` do navegador.
+- **Testes e CI Automatizados:** suíte de testes unitários/integração (React Testing Library + Jest) validada via **GitHub Actions** a cada push.
 
 ---
 
@@ -21,7 +28,8 @@ Aplicação web de gerenciamento de tarefas no modelo **Kanban Ágil**, com supo
 - **React 19**
 - **Redux Toolkit** (`@reduxjs/toolkit`) + **React Redux**
 - **`@hello-pangea/dnd`** (Drag and Drop)
-- **JavaScript (ES6+)** e **CSS3**
+- **Jest + React Testing Library**
+- **GitHub Actions** (CI: testes + build de produção)
 
 ---
 
@@ -29,12 +37,22 @@ Aplicação web de gerenciamento de tarefas no modelo **Kanban Ágil**, com supo
 
 ```text
 kanban/
+├── .github/workflows/
+│   └── ci.yml              # Pipeline de CI (testes e build)
+├── docs/
+│   └── preview-kanban.png  # Screenshot da interface
 ├── public/
 └── src/
-    ├── components/     # Button, Card, Input, Modal, TaskCard, TaskForm
-    ├── App.js          # Layout principal, quadro Kanban e modal de edição
-    ├── store.js        # Store Redux Toolkit e reducers de sprints/tarefas
-    └── selectors.js    # Seletores de estado do quadro
+    ├── components/
+    │   ├── Modal.js        # Modal acessível com suporte à tecla ESC
+    │   ├── TaskCard.js     # Cartão arrastável da tarefa
+    │   ├── TaskForm.js     # Formulário de criação com etiquetas
+    │   └── index.js
+    ├── App.js              # Layout principal, filtros e integração com Redux
+    ├── App.css             # Estilização responsiva
+    ├── App.test.js         # Testes unitários e de integração
+    ├── selectors.js        # Cálculo de métricas da sprint
+    └── store.js            # Store Redux Toolkit + persistência em localStorage
 ```
 
 ---
@@ -47,10 +65,13 @@ git clone https://github.com/EnricoTMC/kanban.git
 cd kanban
 
 # 2. Instale as dependências
-npm install
+npm install --legacy-peer-deps
 
 # 3. Inicie o servidor de desenvolvimento
 npm start
+
+# 4. Execute os testes automatizados
+npm test -- --watchAll=false
 ```
 
 A aplicação ficará disponível em `http://localhost:3000`.
@@ -59,4 +80,4 @@ A aplicação ficará disponível em `http://localhost:3000`.
 
 ## Autor
 
-**Enrico Táfnes Maia Cirino** — [LinkedIn](https://www.linkedin.com/in/enrico-tafnes)
+**Enrico Táfnes Maia Cirino** — [LinkedIn](https://www.linkedin.com/in/enrico-tafnes) · [GitHub](https://github.com/EnricoTMC)
