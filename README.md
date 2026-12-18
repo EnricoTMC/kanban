@@ -1,83 +1,50 @@
-# Quadro Kanban Ágil (React + Redux Toolkit)
+# Quadro Kanban (React + Redux Toolkit)
 
 [![CI - Testes e Build](https://github.com/EnricoTMC/kanban/actions/workflows/ci.yml/badge.svg)](https://github.com/EnricoTMC/kanban/actions/workflows/ci.yml)
 
-Aplicação web de gerenciamento de projetos no modelo **Kanban Ágil**, com suporte a **múltiplas sprints**, movimentação de cartões por **arrastar e soltar (drag-and-drop)**, **filtros em tempo real**, **persistência automática em `localStorage`** e estado global gerenciado com **Redux Toolkit**.
+Aplicação de quadro Kanban feita em React com Redux Toolkit para organizar tarefas por sprint, arrastar cartões entre colunas e salvar tudo direto no navegador.
 
 ![Preview do Quadro Kanban Ágil](docs/preview-kanban.png)
 
----
+## O que dá para fazer
 
-## Funcionalidades
+- Criar novas sprints e alternar entre elas pelo menu lateral
+- Mover e reordenar tarefas entre `Backlog`, `A fazer`, `Em andamento` e `Concluído` com drag-and-drop (`@hello-pangea/dnd`)
+- Acompanhar métricas da sprint (total de pontos, concluídas, em andamento e críticas)
+- Buscar tarefas por título, responsável ou etiqueta e filtrar por prioridade
+- Criar, ver detalhes, editar (incluindo etiquetas), concluir rápido ou excluir tarefas num modal que fecha com `ESC`
+- Manter os dados salvos automaticamente no `localStorage` ao recarregar a página
 
-- **Gestão de Sprints:** criação de novas sprints e alternância rápida entre sprints ativas.
-- **Métricas Dinâmicas da Sprint:** cálculo automático de total de story points, tarefas concluídas, em andamento e urgentes (`Crítica`).
-- **Fluxo em 4 Colunas:** `Backlog`, `A fazer`, `Em andamento` e `Concluído`, com contadores por etapa.
-- **Drag and Drop:** movimentação e reordenação de cartões entre colunas usando `@hello-pangea/dnd`.
-- **Busca e Filtros:** filtragem instantânea por título, responsável ou etiqueta, além de filtro por prioridade.
-- **CRUD Completo de Tarefas:**
-  - Criação com título, responsável, etiquetas personalizadas (separadas por vírgula), estimativa e prioridade (`Baixa`, `Média`, `Alta`, `Crítica`);
-  - Modal acessível (`ESC` para fechar, `aria-modal`) com visualização de detalhes, edição completa, conclusão rápida e exclusão.
-- **Persistência Automática:** estado salvo automaticamente no `localStorage` do navegador.
-- **Testes e CI Automatizados:** suíte de testes unitários/integração (React Testing Library + Jest) validada via **GitHub Actions** a cada push.
+## Tecnologias
 
----
+React 19, Redux Toolkit, React Redux, `@hello-pangea/dnd`, Jest e React Testing Library. O build e os testes rodam no GitHub Actions a cada push.
 
-## Tecnologias Utilizadas
-
-- **React 19**
-- **Redux Toolkit** (`@reduxjs/toolkit`) + **React Redux**
-- **`@hello-pangea/dnd`** (Drag and Drop)
-- **Jest + React Testing Library**
-- **GitHub Actions** (CI: testes + build de produção)
-
----
-
-## Estrutura do Projeto
+## Estrutura principal
 
 ```text
-kanban/
-├── .github/workflows/
-│   └── ci.yml              # Pipeline de CI (testes e build)
-├── docs/
-│   └── preview-kanban.png  # Screenshot da interface
-├── public/
-└── src/
-    ├── components/
-    │   ├── Modal.js        # Modal acessível com suporte à tecla ESC
-    │   ├── TaskCard.js     # Cartão arrastável da tarefa
-    │   ├── TaskForm.js     # Formulário de criação com etiquetas
-    │   └── index.js
-    ├── App.js              # Layout principal, filtros e integração com Redux
-    ├── App.css             # Estilização responsiva
-    ├── App.test.js         # Testes unitários e de integração
-    ├── selectors.js        # Cálculo de métricas da sprint
-    └── store.js            # Store Redux Toolkit + persistência em localStorage
+src/
+├── components/
+│   ├── Modal.js      # Modal acessível com suporte à tecla ESC
+│   ├── TaskCard.js   # Cartão arrastável
+│   └── TaskForm.js   # Formulário de criação com etiquetas
+├── App.js            # Quadro, filtros e ações principais
+├── selectors.js      # Cálculo das métricas da sprint
+├── store.js          # Redux Toolkit + persistência no localStorage
+└── App.test.js       # Testes de interface e reducer
 ```
 
----
-
-## Como Executar Localmente
+## Como rodar
 
 ```bash
-# 1. Clone o repositório
 git clone https://github.com/EnricoTMC/kanban.git
 cd kanban
 
-# 2. Instale as dependências
 npm install --legacy-peer-deps
-
-# 3. Inicie o servidor de desenvolvimento
 npm start
-
-# 4. Execute os testes automatizados
-npm test -- --watchAll=false
 ```
 
-A aplicação ficará disponível em `http://localhost:3000`.
+Para rodar os testes:
 
----
-
-## Autor
-
-**Enrico Táfnes Maia Cirino** — [LinkedIn](https://www.linkedin.com/in/enrico-tafnes) · [GitHub](https://github.com/EnricoTMC)
+```bash
+npm test -- --watchAll=false
+```
